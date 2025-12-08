@@ -9,16 +9,32 @@ class Dangnhap extends CI_Controller {
         $this->load->model('frontend/Mcustomer');
         $this->load->model('frontend/Mcoupon');
         $this->load->model("frontend/Mproduct");
+        // Cho phép kiểm tra đăng nhập admin ngay trên form trang chủ
+        $this->load->model('backend/Muser');
         $this->data['com']='dangnhap';
     }
 
     public function dangnhap(){
         $this->load->library('form_validation');
-        $this->form_validation->set_rules('username', 'Tài khoản', 'required|min_length[6]|max_length[32]');
+        // Giảm min length để chấp nhận cả tài khoản admin ("admin")
+        $this->form_validation->set_rules('username', 'Tài khoản', 'required|min_length[5]|max_length[32]');
         $this->form_validation->set_rules('password', 'Mật khẩu', 'required|min_length[6]|max_length[32]');
         if($this->form_validation->run() ==TRUE){
-            $username = $_POST['username'];
-            $password = md5($_POST['password']);
+            $username = trim($_POST['username']);
+            $passwordRaw = $_POST['password'];
+
+            // Ưu tiên kiểm tra tài khoản admin để vào trang quản trị
+            $admin = $this->Muser->user_login($username, sha1($passwordRaw));
+            if($admin && isset($admin['role']) && $admin['role'] == 1){
+                $this->session->set_userdata('sessionadmin', $admin);
+                $this->session->set_userdata('id', $admin['id']);
+                $this->session->set_flashdata('success_message', 'Đăng nhập admin thành công!');
+                $this->session->set_flashdata('error_message', '');
+                redirect('admin','refresh');
+            }
+
+            // Nếu không phải admin thì xử lý đăng nhập khách hàng như cũ
+            $password = md5($passwordRaw);
             $customer = $this->Mcustomer->customer_login($username, $password);
             if($customer != FALSE){
                 $this->session->set_userdata('sessionKhachHang',$customer);

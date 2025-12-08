@@ -25,6 +25,7 @@
 							<?php  endif;?>
 							<div class="col_full nobottommargin">
 								<button class="button button-3d button-black nomargin pull-left" id="login-form-submit" name="login-form-submit" type="submit" value="login">Đăng nhập</button>
+								<p style="margin-top:10px;font-size:13px;color:#555;">Tài khoản admin mặc định: admin / 123456 (đăng nhập sẽ chuyển vào trang quản trị).</p>
 								<ul class="pull-right">
 									<li><a href="<?php echo base_url('quen-mat-khau'); ?>" class="fright">Quên mật khẩu?</a></li>
 									<li><a href="<?php echo base_url('dang-ky'); ?>" class="fright">Người dùng mới? Đăng ký tài khoản</a></li>
